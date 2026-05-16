@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Typecheck + build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run compile
+
+      - name: Build Chrome MV3
+        run: npm run build
+
+      - name: Upload unpacked extension artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lazyfill-chrome-mv3-${{ github.sha }}
+          path: .output/chrome-mv3/
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Zip extension
+        run: |
+          cd .output/chrome-mv3
+          zip -r ../../lazyfill-${{ github.sha }}.zip .
+
+      - name: Upload zipped extension artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lazyfill-zip-${{ github.sha }}
+          path: lazyfill-${{ github.sha }}.zip
+          retention-days: 30
+          if-no-files-found: error
