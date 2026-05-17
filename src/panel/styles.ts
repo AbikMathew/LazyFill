@@ -23,7 +23,7 @@ export const PANEL_CSS = `
     position: fixed;
     top: 20px;
     right: 20px;
-    width: 360px;
+    width: 420px;
     max-width: calc(100vw - 40px);
     max-height: calc(100vh - 40px);
     background: #fff;
@@ -52,6 +52,12 @@ export const PANEL_CSS = `
     gap: 2px;
   }
 
+  .lf-title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
   .lf-title {
     display: block;
     margin: 0;
@@ -59,6 +65,12 @@ export const PANEL_CSS = `
     font-size: 14px;
     font-weight: 600;
     line-height: 1.3;
+  }
+
+  .lf-version {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 10px;
+    color: #9ca3af;
   }
 
   .lf-summary {
@@ -147,12 +159,13 @@ export const PANEL_CSS = `
   }
 
   .lf-item {
-    padding: 10px 0;
+    padding: 12px 0;
     border-top: 1px solid #f3f4f6;
   }
 
   .lf-item:first-child {
     border-top: none;
+    padding-top: 6px;
   }
 
   .lf-item-label {
@@ -180,27 +193,32 @@ export const PANEL_CSS = `
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
   }
 
   .lf-needs-text {
     flex: 1;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
+    display: block;
+  }
+
+  .lf-needs-chip-row {
+    display: block;
+    margin-bottom: 6px;
   }
 
   .lf-needs-label {
+    display: block;
     font-weight: 500;
     word-break: break-word;
-    width: 100%;
+    margin: 0;
+    padding: 0;
+    color: #1a1a1a;
   }
 
   .lf-chip {
     display: inline-block;
-    padding: 2px 8px;
+    padding: 3px 10px;
     border-radius: 999px;
     font-size: 11px;
     font-weight: 500;
@@ -210,6 +228,7 @@ export const PANEL_CSS = `
     text-overflow: ellipsis;
     background: #fef3c7;
     color: #92400e;
+    line-height: 1.4;
   }
 
   .lf-chip.unmapped { background: #fee2e2; color: #991b1b; }
