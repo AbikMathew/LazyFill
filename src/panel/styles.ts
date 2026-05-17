@@ -158,9 +158,17 @@ export const PANEL_CSS = `
     padding: 4px 16px 14px;
   }
 
+  /* Items: use an explicit flex column with gap so children are
+     GUARANTEED to stack vertically regardless of any inheritance quirks
+     from :host { all: initial } or odd browser defaults. Block-level
+     stacking on its own kept collapsing into the same line on some
+     sites (see PR #3). */
   .lf-item {
     padding: 12px 0;
     border-top: 1px solid #f3f4f6;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
   .lf-item:first-child {
@@ -169,22 +177,32 @@ export const PANEL_CSS = `
   }
 
   .lf-item-label {
+    display: block;
     font-size: 12px;
+    line-height: 1.4;
     color: #6b7280;
-    margin-bottom: 2px;
+    margin: 0;
+    overflow-wrap: anywhere;
     word-break: break-word;
   }
 
   .lf-item-value {
+    display: block;
     font-family: ui-monospace, 'SF Mono', Menlo, monospace;
     font-size: 12px;
+    line-height: 1.4;
+    margin: 0;
+    overflow-wrap: anywhere;
     word-break: break-word;
   }
 
   .lf-item-detail {
-    margin-top: 4px;
+    display: block;
     font-size: 12px;
+    line-height: 1.4;
     color: #6b7280;
+    margin: 0;
+    overflow-wrap: anywhere;
     word-break: break-word;
   }
 
@@ -199,21 +217,24 @@ export const PANEL_CSS = `
   .lf-needs-text {
     flex: 1;
     min-width: 0;
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
   .lf-needs-chip-row {
     display: block;
-    margin-bottom: 6px;
   }
 
   .lf-needs-label {
     display: block;
     font-weight: 500;
+    overflow-wrap: anywhere;
     word-break: break-word;
     margin: 0;
     padding: 0;
     color: #1a1a1a;
+    line-height: 1.4;
   }
 
   .lf-chip {

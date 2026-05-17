@@ -118,3 +118,67 @@ function isLabelLike(text: string): boolean {
   if (/enable\s+javascript/i.test(text)) return false;
   return true;
 }
+
+/**
+ * Radio groups: the individual radio's wrapping <label> just says "Yes" /
+ * "No" / option text. The actual *question* is usually a heading or
+ * paragraph above the group. Find it.
+ */
+export function resolveRadioGroupLabel(
+  el: HTMLInputElement,
+): ResolvedLabel {
+  // 1. Fieldset legend.
+  const legend = el.closest('fieldset')?.querySelector('legend');
+  const legendText = legend?.textContent?.trim();
+  if (legendText) return { text: clean(legendText), source: 'label' };
+
+  // 2. aria-labelledby on a wrapping container with role=radiogroup.
+  const group = el.closest('[role="radiogroup"]');
+  const ariaLabelledBy = group?.getAttribute('aria-labelledby');
+  if (ariaLabelledBy) {
+    const text = ariaLabelledBy
+      .split(/\s+/)
+      .map((id) => el.ownerDocument.getElementById(id)?.textContent?.trim() ?? '')
+      .filter(Boolean)
+      .join(' ');
+    if (text) return { text: clean(text), source: 'aria-labelledby' };
+  }
+  const ariaLabel = group?.getAttribute('aria-label');
+  if (ariaLabel?.trim()) return { text: clean(ariaLabel), source: 'aria-label' };
+
+  // 3. Heuristic — walk up from the radio (or its wrapping label) looking
+  //    for the closest preceding heading/paragraph that isn't itself an
+  //    option label like "Yes"/"No".
+  let current: Element | null = el.closest('label') ?? el;
+  for (let depth = 0; depth < 6 && current; depth++) {
+    let prev: Element | null = current.previousElementSibling;
+    while (prev) {
+      if (isQuestionLikeContainer(prev)) {
+        const text = prev.textContent?.trim();
+        if (text && text.length < 200 && !isOptionWord(text)) {
+          return { text: clean(text), source: 'heuristic' };
+        }
+      }
+      prev = prev.previousElementSibling;
+    }
+    current = current.parentElement;
+  }
+
+  // 4. Fall back to the standard label (will likely be "Yes"/"No"; better
+  //    than nothing).
+  return resolveLabel(el);
+}
+
+function isQuestionLikeContainer(el: Element): boolean {
+  const tag = el.tagName.toLowerCase();
+  if (['nav', 'header', 'footer', 'aside', 'script', 'style', 'noscript'].includes(tag)) {
+    return false;
+  }
+  // Skip elements that contain form fields (they're not labels for the group).
+  if (el.querySelector('input, textarea, select')) return false;
+  return true;
+}
+
+function isOptionWord(text: string): boolean {
+  return /^(yes|no|true|false|n\/a|prefer not|decline)$/i.test(text.trim());
+}
