@@ -8,7 +8,8 @@ import { verifyField } from '~/src/verify/rescan';
 export type ReconcileInput =
   | { uid: string; descriptor: FieldDescriptor; kind: 'fill'; value: string }
   | { uid: string; descriptor: FieldDescriptor; kind: 'missing' }
-  | { uid: string; descriptor: FieldDescriptor; kind: 'unmapped' };
+  | { uid: string; descriptor: FieldDescriptor; kind: 'unmapped' }
+  | { uid: string; descriptor: FieldDescriptor; kind: 'skip' };
 
 export type ReconcileOutcome = VerifyOutcome & {
   attempts: number;
@@ -45,6 +46,16 @@ export async function reconcileField(
   }
   if (input.kind === 'unmapped') {
     return { uid: input.uid, status: 'unmapped', attempts: 0, origin: 'unmapped' };
+  }
+  if (input.kind === 'skip') {
+    // Field already has a value (we filled it previously or user typed it).
+    // Don't overwrite — just mark as ok.
+    return {
+      uid: input.uid,
+      status: 'filled_ok',
+      attempts: 0,
+      origin: 'fill',
+    };
   }
 
   const { descriptor, value } = input;

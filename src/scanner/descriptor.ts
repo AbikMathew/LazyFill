@@ -1,4 +1,4 @@
-import { resolveLabel } from './label';
+import { resolveLabel, resolveRadioGroupLabel } from './label';
 import type { FieldDescriptor, FieldOption, FieldType } from './types';
 import { ensureUid } from './uid';
 import { readValue } from './value';
@@ -77,7 +77,12 @@ export function describeField(
   }
 
   const uid = ensureUid(el);
-  const { text: label, source: labelSource } = resolveLabel(el);
+  // For radio groups, the radio's own wrapping <label> is just "Yes"/"No"
+  // — we want the question above the group instead.
+  const { text: label, source: labelSource } =
+    type === 'radio_group'
+      ? resolveRadioGroupLabel(el as HTMLInputElement)
+      : resolveLabel(el);
   const options = extractOptions(el, type);
   const required = isRequired(el);
   const currentValue = readValue(el, type);

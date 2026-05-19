@@ -47,6 +47,11 @@ export async function mountPanel(): Promise<MountedPanel> {
 
   const gate = installSubmitGate({
     getState: () => currentState,
+    reverify: async () => {
+      const next = await runPipeline();
+      updateState(next.state);
+      return next.state;
+    },
     showModal: (state) =>
       new Promise<'submit' | 'fix'>((resolve) => {
         renderGate(state, (decision) => {

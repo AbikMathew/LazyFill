@@ -68,7 +68,7 @@ export function App() {
       </section>
 
       <footer>
-        <small>v0.0.1 · local-first · BYOK</small>
+        <small>v{chrome.runtime.getManifest().version} · local-first · BYOK</small>
       </footer>
     </main>
   );

@@ -7,6 +7,14 @@ import {
   REASON_LABEL,
 } from './types';
 
+function getExtensionVersion(): string | undefined {
+  try {
+    return chrome.runtime.getManifest().version;
+  } catch {
+    return undefined;
+  }
+}
+
 export function Panel({
   initialState,
   onReverify,
@@ -50,11 +58,16 @@ export function Panel({
     }
   }
 
+  const version = getExtensionVersion();
+
   return (
     <div className="lf-panel">
       <header className="lf-header">
         <div className="lf-header-text">
-          <h2 className="lf-title">LazyFill</h2>
+          <div className="lf-title-row">
+            <h2 className="lf-title">LazyFill</h2>
+            {version && <span className="lf-version">v{version}</span>}
+          </div>
           <p className="lf-summary">
             {readyCount} of {state.total} ready
             {draftsCount > 0 ? ` · ${draftsCount} drafted` : ''}
@@ -235,10 +248,12 @@ function NeedsSection({ items }: { items: PanelItemNeeds[] }) {
             <div key={it.uid} className="lf-item">
               <div className="lf-needs-row">
                 <div className="lf-needs-text">
-                  <span className={`lf-chip ${it.reason}`}>
-                    {REASON_LABEL[it.reason]}
-                  </span>
-                  <span className="lf-needs-label">{it.label}</span>
+                  <div className="lf-needs-chip-row">
+                    <span className={`lf-chip ${it.reason}`}>
+                      {REASON_LABEL[it.reason]}
+                    </span>
+                  </div>
+                  <div className="lf-needs-label">{it.label}</div>
                   {it.detail && <div className="lf-item-detail">{it.detail}</div>}
                 </div>
                 <button

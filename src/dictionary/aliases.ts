@@ -21,8 +21,8 @@ export type AliasRule = {
 // trimmed lowercase label.
 export const ALIASES: AliasRule[] = [
   // Identity ---------------------------------------------------------------
-  { label: /^(given|first|fore)\s*name$|^firstname$|^fname$/i, key: 'identity.first_name' },
-  { label: /^(family|last|sur)\s*name$|^lastname$|^surname$|^lname$/i, key: 'identity.last_name' },
+  { label: /^(given|first|fore|local\s*given|legal\s*first)\s*name(\s*\(s\))?$|^firstname$|^fname$/i, key: 'identity.first_name' },
+  { label: /^(family|last|sur|local\s*family|legal\s*last)\s*name(\s*\(s\))?$|^lastname$|^surname$|^lname$/i, key: 'identity.last_name' },
   { label: /^middle\s*name$|^middle\s*initial$|^m\.?i\.?$/i, key: 'identity.middle_name' },
   { label: /^(preferred|nick|display)\s*name/i, key: 'identity.preferred_name' },
   { label: /^pronouns?$|preferred\s*pronouns/i, key: 'identity.pronouns' },
@@ -62,7 +62,7 @@ export const ALIASES: AliasRule[] = [
   { label: /current\s*(company|employer|organi[sz]ation)|currently\s*work(ing)?\s*at|present\s*employer/i, key: 'employment.current_company' },
   { label: /current\s*(title|role|position|job\s*title)|present\s*(role|title)/i, key: 'employment.current_title' },
   { label: /notice\s*period|how\s*(much|long)\s*notice/i, key: 'employment.notice_period_days' },
-  { label: /earliest\s*(start|joining)|when\s*can\s*you\s*start|available(\s*to\s*start)?|joining\s*date|start\s*date/i, key: 'employment.earliest_start_date' },
+  { label: /earliest\s*(start|joining)|when\s*can\s*you\s*start|how\s*soon\s*can\s*you\s*start|available(\s*to\s*start)?|joining\s*date|^start\s*date$/i, key: 'employment.earliest_start_date' },
   { label: /expected\s*(ctc|compensation|salary|pay|remuneration)|desired\s*salary|salary\s*expectation/i, key: 'employment.expected_compensation.amount' },
   { label: /current\s*(ctc|compensation|salary|pay)|present\s*salary/i, key: 'employment.current_compensation.amount' },
   { label: /years?\s*of\s*(experience|exp)|total\s*experience|how\s*(many|much)\s*years/i, key: 'derived.years_experience' },

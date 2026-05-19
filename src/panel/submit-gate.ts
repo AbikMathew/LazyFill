@@ -1,7 +1,8 @@
 // Pre-submit gate: capture form submits + clicks on common submit
-// triggers. If the panel currently shows ⚠ items, prevent the submit and
-// pop the gate modal. Non-blocking — the user can choose "Submit anyway"
-// which sets `bypassNext` and re-fires the submit.
+// triggers. Re-verifies the form state at the moment of submission (the
+// user may have manually filled fields after the last pipeline run), and
+// only blocks if ⚠ items remain. Non-blocking — the user can choose
+// "Submit anyway" which sets `bypassNext` and re-fires the submit.
 
 import type { PanelState } from './types';
 
@@ -12,52 +13,60 @@ export type SubmitGateAPI = {
 
 export function installSubmitGate(opts: {
   getState: () => PanelState;
+  reverify: () => Promise<PanelState>;
   showModal: (state: PanelState) => Promise<'submit' | 'fix'>;
 }): SubmitGateAPI {
   let bypassNext = false;
+  let inFlight = false;
 
-  const submitHandler = async (event: Event) => {
+  const handleAttempt = async (
+    event: Event,
+    proceed: () => void,
+  ): Promise<void> => {
     if (bypassNext) {
       bypassNext = false;
       return;
     }
-    const state = opts.getState();
-    if (state.needs.length === 0) return;
+    if (inFlight) return;
 
+    inFlight = true;
     event.preventDefault();
     event.stopImmediatePropagation();
 
-    const decision = await opts.showModal(state);
-    if (decision === 'submit') {
-      bypassNext = true;
-      const form = event.target as HTMLFormElement | null;
-      if (form && typeof form.submit === 'function') {
-        // Programmatic submit bypasses the event listener.
-        form.submit();
+    try {
+      // Re-scan + re-resolve so user-typed values are picked up. The
+      // pipeline auto-captures manual fills into the profile too.
+      const updated = await opts.reverify();
+      if (updated.needs.length === 0) {
+        bypassNext = true;
+        proceed();
+        return;
       }
+      const decision = await opts.showModal(updated);
+      if (decision === 'submit') {
+        bypassNext = true;
+        proceed();
+      }
+    } finally {
+      inFlight = false;
     }
   };
 
-  const clickHandler = async (event: Event) => {
+  const submitHandler = (event: Event) => {
+    const form = event.target as HTMLFormElement | null;
+    void handleAttempt(event, () => {
+      if (form && typeof form.submit === 'function') form.submit();
+    });
+  };
+
+  const clickHandler = (event: Event) => {
     const target = event.target as HTMLElement | null;
     if (!target) return;
     const submitLike = target.closest<HTMLElement>(
       'button[type="submit"], input[type="submit"], [aria-label*="submit" i], [aria-label*="apply" i]',
     );
     if (!submitLike) return;
-    if (bypassNext) return;
-
-    const state = opts.getState();
-    if (state.needs.length === 0) return;
-
-    event.preventDefault();
-    event.stopImmediatePropagation();
-
-    const decision = await opts.showModal(state);
-    if (decision === 'submit') {
-      bypassNext = true;
-      submitLike.click();
-    }
+    void handleAttempt(event, () => submitLike.click());
   };
 
   const attach = () => {

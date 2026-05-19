@@ -262,6 +262,22 @@ footer small {
   justify-content: flex-end;
 }
 
+.comp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.comp-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 /* Buttons */
 
 button.primary {

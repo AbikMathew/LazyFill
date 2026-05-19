@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  type Compensation,
   type Profile,
   emptyProfile,
   getProfile,
@@ -245,6 +246,32 @@ export function ProfileSection() {
       </Section>
 
       <Section
+        title="Compensation"
+        description="Used to autofill current/expected CTC fields. Numbers only — currency goes in the currency field."
+      >
+        <CompensationEditor
+          label="Current compensation"
+          value={profile.employment.current_compensation}
+          onChange={(v) =>
+            setProfileVal({
+              ...profile,
+              employment: { ...profile.employment, current_compensation: v },
+            })
+          }
+        />
+        <CompensationEditor
+          label="Expected compensation"
+          value={profile.employment.expected_compensation}
+          onChange={(v) =>
+            setProfileVal({
+              ...profile,
+              employment: { ...profile.employment, expected_compensation: v },
+            })
+          }
+        />
+      </Section>
+
+      <Section
         title="Experience"
         description="Most recent first. Use YYYY-MM for dates; leave end blank for current."
       >
@@ -438,6 +465,78 @@ function EducationEditor({
       >
         + Add education
       </button>
+    </div>
+  );
+}
+
+function CompensationEditor({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value?: Compensation;
+  onChange: (v: Compensation | undefined) => void;
+}) {
+  const enabled = !!value;
+  const current: Compensation = value ?? {
+    currency: 'INR',
+    amount: 0,
+    period: 'annual',
+    negotiable: true,
+  };
+  const update = (patch: Partial<Compensation>) =>
+    onChange({ ...current, ...patch });
+
+  return (
+    <div className="repeater-item">
+      <div className="comp-header">
+        <strong>{label}</strong>
+        <label className="comp-toggle">
+          <input
+            type="checkbox"
+            checked={enabled}
+            onChange={(e) => onChange(e.target.checked ? current : undefined)}
+          />
+          Enabled
+        </label>
+      </div>
+      {enabled && (
+        <>
+          <FieldRow>
+            <TextField
+              label="Amount"
+              type="number"
+              value={current.amount.toString()}
+              onChange={(v) => update({ amount: v ? Number(v) : 0 })}
+            />
+            <TextField
+              label="Currency"
+              value={current.currency}
+              placeholder="INR"
+              onChange={(v) => update({ currency: v.toUpperCase() || 'INR' })}
+            />
+            <SelectField
+              label="Period"
+              value={current.period}
+              onChange={(v) => update({ period: v })}
+              options={[
+                { value: 'annual', label: 'Annual (CTC)' },
+                { value: 'monthly', label: 'Monthly' },
+              ]}
+            />
+            <SelectField
+              label="Negotiable"
+              value={current.negotiable ? 'yes' : 'no'}
+              onChange={(v) => update({ negotiable: v === 'yes' })}
+              options={[
+                { value: 'yes', label: 'Yes' },
+                { value: 'no', label: 'No' },
+              ]}
+            />
+          </FieldRow>
+        </>
+      )}
     </div>
   );
 }
