@@ -50,17 +50,47 @@ export function resolveLabel(el: HTMLElement): ResolvedLabel {
   const ariaLabel = el.getAttribute('aria-label');
   if (ariaLabel?.trim()) return { text: clean(ariaLabel), source: 'aria-label' };
 
-  // 5. placeholder
+  // 5. placeholder — but skip format-hint placeholders like DD/MM/YYYY,
+  //    +91 9876543210, e.g. ... They are NOT real labels and using them
+  //    breaks alias matching ("Date of Birth" → "DD/MM/YYYY" mismatch).
+  //    Run heuristic FIRST when the placeholder looks like a format hint.
   const placeholder = (el as HTMLInputElement | HTMLTextAreaElement)
     .placeholder;
-  if (placeholder?.trim())
+  const placeholderIsFormatHint =
+    !!placeholder && looksLikeFormatHint(placeholder);
+
+  if (placeholder?.trim() && !placeholderIsFormatHint) {
     return { text: clean(placeholder), source: 'placeholder' };
+  }
 
   // 6. Heuristic — preceding text, fieldset legend, etc.
   const heuristic = findHeuristicLabel(el);
   if (heuristic) return { text: clean(heuristic), source: 'heuristic' };
 
+  // 7. Last resort: even a format-hint placeholder is better than nothing.
+  if (placeholder?.trim()) {
+    return { text: clean(placeholder), source: 'placeholder' };
+  }
+
   return { text: '', source: 'none' };
+}
+
+/**
+ * Format hints look like field-shape descriptions, not human labels:
+ *   DD/MM/YYYY, MM-DD-YY, +1 555 0123, e.g. Sundar, example@gmail.com,
+ *   00.00.0000, etc. We don't want these treated as labels.
+ */
+function looksLikeFormatHint(placeholder: string): boolean {
+  const trimmed = placeholder.trim();
+  // Date format patterns: DD/MM/YYYY, M-D-YY, etc.
+  if (/^[DMY]{1,4}([/\-.\s])[DMY]{1,4}\1[DMY]{2,4}$/i.test(trimmed)) return true;
+  // Phone format patterns: +91 9876543210, (555) 555-5555
+  if (/^[+(]?\d[\d\s\-().]{6,}$/.test(trimmed)) return true;
+  // e.g. / example: / E.g. ...
+  if (/^(e\.?\s*g\.?|example|sample)\b/i.test(trimmed)) return true;
+  // All-zero / all-X format patterns: 0000, XXXX-XXXX
+  if (/^[0X\-/.\s]+$/i.test(trimmed) && trimmed.length >= 4) return true;
+  return false;
 }
 
 function clean(s: string): string {

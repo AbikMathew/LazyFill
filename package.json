@@ -1,6 +1,6 @@
 {
   "name": "lazyfill",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Local-first job application autofill — set up your info once, stop retyping it.",
   "private": true,
   "type": "module",
